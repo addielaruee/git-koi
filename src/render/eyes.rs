@@ -19,12 +19,12 @@ pub(super) fn measure_eye_bounds(
     let along_reach_fraction =
         calculate_eye_half_thickness_pixels(koi_anatomy) / koi_anatomy.body_length_pixels;
     let last_index = body_spine.len() - 1;
-    let find_index = |along_fraction: f64| along_fraction * last_index as f64;
-    let first_index = (find_index(koi_anatomy.eye_along_fraction - along_reach_fraction).floor()
+    let position = |along_fraction: f64| along_fraction * last_index as f64;
+    let first_index = (position(koi_anatomy.eye_along_fraction - along_reach_fraction).floor()
         as usize)
         .saturating_sub(1);
     let end_index =
-        (find_index(koi_anatomy.eye_along_fraction + along_reach_fraction).ceil() as usize + 1)
+        (position(koi_anatomy.eye_along_fraction + along_reach_fraction).ceil() as usize + 1)
             .min(last_index);
     measure_curve_bounds(&body_spine[first_index..=end_index])
 }
