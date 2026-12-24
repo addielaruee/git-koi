@@ -227,7 +227,7 @@ impl Lap {
         };
         Self {
             path,
-            lap_stretch: lap_stretch(length_pixels),
+            lap_stretch: calculate_lap_stretch(length_pixels),
         }
     }
 
@@ -257,7 +257,7 @@ impl Lap {
 }
 
 /// How many loops a lap of this length lasts, so the koi keeps about its pace.
-fn lap_stretch(length_pixels: f64) -> u32 {
+fn calculate_lap_stretch(length_pixels: f64) -> u32 {
     (length_pixels / LAP_PIXELS_PER_LOOP).round().max(1.0) as u32
 }
 
@@ -408,7 +408,8 @@ fn draw_checked_layout(
     });
     let eased_points = ease(&points);
     let length_pixels = measure_distances(&eased_points)[eased_points.len() - 1];
-    let pace_ratio = length_pixels / (LAP_PIXELS_PER_LOOP * f64::from(lap_stretch(length_pixels)));
+    let pace_ratio =
+        length_pixels / (LAP_PIXELS_PER_LOOP * f64::from(calculate_lap_stretch(length_pixels)));
     (stays_inside && (pace_ratio - 1.0).abs() <= PACE_TOLERANCE).then_some(eased_points)
 }
 
@@ -809,7 +810,7 @@ mod tests {
                 calculate_lap_radius(body_length_pixels, PondSize::default()),
                 original_radius
             );
-            assert_eq!(lap_stretch(TAU * original_radius), 1);
+            assert_eq!(calculate_lap_stretch(TAU * original_radius), 1);
         }
     }
 
@@ -839,8 +840,8 @@ mod tests {
                     })
                 }));
                 let length_pixels = lap_track.length_pixels();
-                let pace =
-                    length_pixels / (LAP_PIXELS_PER_LOOP * f64::from(lap_stretch(length_pixels)));
+                let pace = length_pixels
+                    / (LAP_PIXELS_PER_LOOP * f64::from(calculate_lap_stretch(length_pixels)));
                 assert!(pace > 0.5 && pace < 1.5, "{pond_size} seed {seed}: {pace}");
             }
         }
